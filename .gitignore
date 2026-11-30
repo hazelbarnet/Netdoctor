@@ -1,0 +1,6 @@
+.env
+__pycache__/
+.venv/
+log_asli/
+*.aman.txt
+.streamlit/secrets.toml
