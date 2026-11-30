@@ -1,0 +1,33 @@
+2026-11-28 07:58:02 system,info router rebooted
+2026-11-28 07:58:10 interface,info ether1-ISP link up (speed 1G, full duplex)
+2026-11-28 07:58:14 dhcp,info dhcp-client on ether1-ISP got IP address 198.51.100.23
+2026-11-28 08:02:11 system,info,account user admin logged in from 192.168.88.10 via winbox
+2026-11-28 08:15:32 system,error,critical login failure for user admin from 203.0.113.45 via ssh
+2026-11-28 08:15:33 system,error,critical login failure for user root from 203.0.113.45 via ssh
+2026-11-28 08:15:35 system,error,critical login failure for user admin from 203.0.113.45 via ssh
+2026-11-28 08:15:36 system,error,critical login failure for user ubnt from 203.0.113.45 via ssh
+2026-11-28 08:15:38 system,error,critical login failure for user support from 203.0.113.45 via ssh
+2026-11-28 08:15:40 system,error,critical login failure for user admin from 203.0.113.45 via ssh
+2026-11-28 08:16:02 system,error,critical login failure for user admin from 203.0.113.77 via telnet
+2026-11-28 08:16:05 system,error,critical login failure for user mikrotik from 203.0.113.77 via telnet
+2026-11-28 09:30:12 interface,info ether3-LAN2 link down
+2026-11-28 09:30:15 interface,info ether3-LAN2 link up (speed 100M, half duplex)
+2026-11-28 09:31:02 interface,info ether3-LAN2 link down
+2026-11-28 09:31:04 interface,info ether3-LAN2 link up (speed 100M, half duplex)
+2026-11-28 09:33:40 interface,info ether3-LAN2 link down
+2026-11-28 09:33:43 interface,info ether3-LAN2 link up (speed 10M, half duplex)
+2026-11-28 10:05:19 dhcp,warning dhcp1 offering lease 192.168.88.254 for 3C:22:FB:9A:11:04 without success
+2026-11-28 10:05:21 dhcp,warning dhcp1 offering lease 192.168.88.254 for 7A:41:0C:EE:52:9B without success
+2026-11-28 10:05:22 dhcp,error dhcp1 failed to give out IP address: pool <dhcp_pool0> is empty
+2026-11-28 10:05:25 dhcp,error dhcp1 failed to give out IP address: pool <dhcp_pool0> is empty
+2026-11-28 11:42:07 pppoe,ppp,info <pppoe-pelanggan07>: disconnected
+2026-11-28 11:42:07 pppoe,ppp,info pelanggan07 logged out, peer is not responding
+2026-11-28 11:44:30 pppoe,ppp,info <pppoe-pelanggan07>: connected
+2026-11-28 11:58:51 pppoe,ppp,info <pppoe-pelanggan07>: disconnected
+2026-11-28 11:58:51 pppoe,ppp,info pelanggan07 logged out, peer is not responding
+2026-11-28 12:01:13 pppoe,ppp,info <pppoe-pelanggan07>: connected
+2026-11-28 13:20:44 system,info,account user admin logged out from 192.168.88.10 via winbox
+2026-11-28 14:10:09 system,info ntp change time Nov/28/2026 14:10:02 => Nov/28/2026 14:10:09
+2026-11-28 15:47:55 interface,warning ether1-ISP link down
+2026-11-28 15:48:20 interface,info ether1-ISP link up (speed 1G, full duplex)
+2026-11-28 15:48:24 dhcp,info dhcp-client on ether1-ISP got IP address 198.51.100.23
