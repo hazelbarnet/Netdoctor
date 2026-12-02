@@ -16,12 +16,13 @@ Kenapa dipecah begini?
 import ipaddress
 import os
 import re
+import time
 from collections import Counter, defaultdict
 from typing import Literal
 
 from dotenv import load_dotenv
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 from pydantic import BaseModel, Field
 
 load_dotenv()
@@ -241,23 +242,61 @@ def analisis_log(teks_log: str, pakai_ai: bool = True) -> dict:
         "statistik": statistik,
         "peta_samaran": penyamar.peta,   # hanya untuk ditampilkan lokal, TIDAK dikirim
         "log_terpotong": terpotong,
+        "model_dipakai": None,
         "hasil": None,
     }
     if not pakai_ai:
         return keluaran
 
-    # [3] Panggil AI
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.6-flash"),
-        contents=_buat_prompt(log_aman, statistik),
-        config=types.GenerateContentConfig(
-            system_instruction=INSTRUKSI_SISTEM,
-            response_mime_type="application/json",   # wajib jawab JSON
-            response_schema=HasilAnalisis,           # ...dengan bentuk persis seperti ini
-        ),
-    )
+    # [3] Panggil AI (dengan coba ulang + model cadangan)
+    response, model_dipakai = _panggil_ai_tangguh(_buat_prompt(log_aman, statistik))
+    keluaran["model_dipakai"] = model_dipakai
     keluaran["hasil"] = response.parsed  # otomatis jadi objek HasilAnalisis
     if keluaran["hasil"] is None:        # jaga-jaga kalau model gagal ikut skema
         keluaran["hasil"] = HasilAnalisis.model_validate_json(response.text)
     return keluaran
+
+
+# ════════════════════════════════════════════════════════════════════
+# Ketangguhan: coba ulang & model cadangan
+# ════════════════════════════════════════════════════════════════════
+# Error yang layak dicoba lagi (sifatnya sementara):
+#   503 UNAVAILABLE      -> server Google sedang sibuk
+#   500 / 504            -> gangguan server / waktu habis
+#   429 RESOURCE_EXHAUSTED -> kuota model ini habis; model lain punya kuota sendiri
+# Error lain (400 permintaan salah, 403 key tidak valid) TIDAK dicoba ulang,
+# karena diulang berapa kali pun hasilnya tetap gagal.
+KODE_SEMENTARA = {429, 500, 503, 504}
+JEDA_COBA_ULANG = [2, 5]   # detik menunggu sebelum percobaan ke-2 dan ke-3
+
+
+def _daftar_model() -> list[str]:
+    utama = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+    cadangan = os.getenv("GEMINI_MODEL_CADANGAN", "gemini-3.5-flash-lite")
+    return [utama] if cadangan == utama else [utama, cadangan]
+
+
+def _panggil_ai_tangguh(prompt: str):
+    """Coba model utama hingga 3x; jika tetap gagal karena error sementara, pindah ke model cadangan."""
+    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+    config = types.GenerateContentConfig(
+        system_instruction=INSTRUKSI_SISTEM,
+        response_mime_type="application/json",   # wajib jawab JSON
+        response_schema=HasilAnalisis,           # ...dengan bentuk persis seperti ini
+    )
+    error_terakhir = None
+    for model in _daftar_model():
+        for percobaan in range(len(JEDA_COBA_ULANG) + 1):
+            try:
+                response = client.models.generate_content(
+                    model=model, contents=prompt, config=config)
+                return response, model
+            except errors.APIError as e:
+                if e.code not in KODE_SEMENTARA:
+                    raise                        # error permanen: langsung laporkan
+                error_terakhir = e
+                if e.code == 429:
+                    break                        # kuota habis: tak ada gunanya menunggu, pindah model
+                if percobaan < len(JEDA_COBA_ULANG):
+                    time.sleep(JEDA_COBA_ULANG[percobaan])
+    raise error_terakhir

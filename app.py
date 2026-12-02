@@ -95,7 +95,7 @@ if st.button("🔍 Analisis", type="primary", disabled=not teks_log.strip()):
     if len(teks_log) > MAKS_UKURAN_LOG:
         st.error("Log terlalu besar (maks ~2 MB). Ambil bagian yang relevan saja.")
         st.stop()
-    with st.spinner("NetDoctor sedang menganalisis log... (bisa 10–60 detik)"):
+    with st.spinner("NetDoctor sedang menganalisis log... (bisa 10–60 detik; jika server sibuk, otomatis dicoba ulang)"):
         mulai = time.perf_counter()
         try:
             st.session_state["hasil"] = analisis_log(teks_log)
@@ -104,7 +104,11 @@ if st.button("🔍 Analisis", type="primary", disabled=not teks_log.strip()):
             st.session_state.pop("hasil", None)
             pesan = str(e)
             if "429" in pesan or "RESOURCE_EXHAUSTED" in pesan:
-                st.error("Kuota AI gratis sedang habis. Tunggu beberapa menit lalu coba lagi.")
+                st.error("Kuota AI gratis sedang habis. Kuota harian di-reset sekitar "
+                         "pukul 15.00 WIB; coba lagi nanti.")
+            elif "503" in pesan or "UNAVAILABLE" in pesan or "500" in pesan:
+                st.error("Server AI Google sedang sibuk. NetDoctor sudah mencoba ulang dan "
+                         "memakai model cadangan, tetapi masih gagal. Coba lagi beberapa menit lagi.")
             elif "API key" in pesan or "401" in pesan or "403" in pesan:
                 st.error("API key tidak valid. Periksa isi file .env.")
             else:
@@ -133,6 +137,9 @@ if keluaran:
     m2.metric("Critical + Error", per_tingkat.get("critical", 0) + per_tingkat.get("error", 0))
     m3.metric("Temuan", len(hasil.temuan))
     m4.metric("Waktu analisis", f"{st.session_state.get('durasi', 0):.1f} dtk")
+
+    if keluaran.get("model_dipakai"):
+        st.caption(f"Dianalisis oleh model: `{keluaran['model_dipakai']}`")
 
     if keluaran["log_terpotong"]:
         st.info("Log sangat panjang: hanya baris-baris terakhir yang dikirim ke AI. "
